@@ -1,0 +1,308 @@
+/* 全局样式 */
+/* ====== 添加这3行代码到style.css最开头 ====== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "KaiTi", "楷体", "STKaiti", serif;
+    font-size: 22px !important;
+    line-height: 1.6;
+    color: #333;
+    background-color: #fff;
+}
+
+/* 导航栏样式 */
+nav .text-2xl {
+    font-size: 22px !important;
+    font-family: "KaiTi", "楷体", "STKaiti", serif !important;
+}
+
+.nav-link {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #b91c1c;
+    transition: width 0.3s ease;
+}
+
+.nav-link:hover::after {
+    width: 100%;
+}
+
+/* 当前页面导航链接高亮 */
+.nav-link.active {
+    color: #b91c1c;
+    font-weight: 600;
+}
+
+/* Hero区样式 */
+.hero-section {
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.1;
+    z-index: -1;
+}
+
+/* 头像样式 */
+.avatar {
+    border-radius: 50%;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    border: 4px solid #fff;
+    transition: transform 0.3s ease;
+}
+
+.avatar:hover {
+    transform: scale(1.05);
+}
+
+/* 标签样式 */
+.tag-item {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    border-radius: 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: #333;
+}
+
+.tag-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* 作品展示区样式 */
+.artwork-item {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+}
+
+.artwork-item.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.artwork-item img {
+    transition: transform 0.3s ease;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.artwork-item img:hover {
+    transform: scale(1.02);
+}
+
+/* 诗词介绍框样式 */
+.poetry-box {
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.poetry-box:hover {
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* 页面标题样式 */
+.page-title {
+    position: relative;
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+}
+
+.page-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(to right, #b91c1c, #f59e0b);
+    border-radius: 2px;
+}
+
+/* 页脚样式 */
+footer {
+    margin-top: auto;
+    border-top: 1px solid #e5e7eb;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 3rem 0;
+    }
+    
+    .artwork-item {
+        margin-bottom: 3rem;
+    }
+    
+    .tag-item {
+        margin-bottom: 1rem;
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.8s ease-out;
+}
+
+/* 图片加载动画 */
+@keyframes imageLoad {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* 背景呼吸动画 */
+@keyframes breathe {
+    0%, 100% {
+        opacity: 0.15;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+@keyframes breatheSlow {
+    0%, 100% {
+        opacity: 0.1;
+    }
+    50% {
+        opacity: 0.45;
+    }
+}
+
+.breathing-bg {
+    animation: breathe 4s ease-in-out infinite;
+}
+
+.breathing-bg-slow {
+    animation: breatheSlow 6s ease-in-out infinite;
+}
+.image-load {
+    animation: imageLoad 0.6s ease-out;
+}
+
+/* 悬停效果 */
+.hover-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* 文字渐变效果 */
+.text-gradient {
+    background: linear-gradient(to right, #b91c1c, #f59e0b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    display: inline-block;
+}
+
+/* 背景装饰 */
+.bg-decoration {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.05;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* 装饰线条 */
+.decorative-line {
+    height: 2px;
+    background: linear-gradient(to right, transparent, #b91c1c, transparent);
+    margin: 2rem 0;
+    width: 100%;
+}
+
+/* 卡片阴影效果 */
+.card-shadow {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease;
+}
+
+.card-shadow:hover {
+    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* 移动端优化 */
+@media (max-width: 640px) {
+    .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .text-4xl {
+        font-size: 2rem;
+    }
+    
+    /* 只对非导航栏的text-2xl应用移动端字体大小 */
+    :not(nav) > .text-2xl {
+        font-size: 1.5rem;
+    }
+}

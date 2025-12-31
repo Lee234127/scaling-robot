@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>花卉作品 - 李茁晖国画作品集</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-white min-h-screen">
+    <!-- 背景音乐播放器 -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="背景音乐.mp3" type="audio/mpeg">
+        您的浏览器不支持音频播放。
+    </audio>
+    
+    <!-- 音乐控制按钮 -->
+    <button id="music-toggle" class="fixed top-24 right-4 z-50 bg-white/90 hover:bg-white text-gray-700 hover:text-red-700 rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110">
+        <svg id="music-icon-on" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+        <svg id="music-icon-off" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+    </button>
+
+    <!-- 音乐提示信息 -->
+    <div id="music-hint" class="fixed top-24 right-16 z-50 bg-red-600 text-white px-4 py-2 rounded-lg shadow-lg text-sm animate-pulse">
+        点击页面播放音乐 🎵
+    </div>
+
+    <script>
+        // 背景音乐控制
+        const bgMusic = document.getElementById('bg-music');
+        const musicToggle = document.getElementById('music-toggle');
+        const musicIconOn = document.getElementById('music-icon-on');
+        const musicIconOff = document.getElementById('music-icon-off');
+        const musicHint = document.getElementById('music-hint');
+        let isPlaying = false;
+        let userInteracted = false;
+
+        // 设置音量为2%
+        bgMusic.volume = 0.02;
+
+        // 从sessionStorage恢复音乐状态
+        function restoreMusicState() {
+            const savedState = sessionStorage.getItem('musicPlaying');
+            if (savedState === 'true') {
+                isPlaying = true;
+                updateMusicIcon();
+                hideHint();
+                console.log('恢复音乐播放状态');
+            }
+        }
+
+        // 保存音乐状态到sessionStorage
+        function saveMusicState() {
+            sessionStorage.setItem('musicPlaying', isPlaying);
+        }
+
+        // 尝试自动播放
+        function attemptAutoPlay() {
+            bgMusic.play().then(() => {
+                isPlaying = true;
+                updateMusicIcon();
+                hideHint();
+                saveMusicState();
+                console.log('背景音乐自动播放成功');
+            }).catch(error => {
+                console.log('自动播放被阻止:', error);
+                isPlaying = false;
+                updateMusicIcon();
+                showHint();
+            });
+        }
+
+        // 更新音乐图标
+        function updateMusicIcon() {
+            if (isPlaying) {
+                musicIconOn.classList.remove('hidden');
+                musicIconOff.classList.add('hidden');
+            } else {
+                musicIconOn.classList.add('hidden');
+                musicIconOff.classList.remove('hidden');
+            }
+        }
+
+        // 显示提示
+        function showHint() {
+            if (!isPlaying && !userInteracted) {
+                musicHint.classList.remove('hidden');
+            }
+        }
+
+        // 隐藏提示
+        function hideHint() {
+            musicHint.classList.add('hidden');
+        }
+
+        // 切换音乐播放状态（仅在点击音乐按钮时触发）
+        function toggleMusic(event) {
+            event.stopPropagation();
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            
+            if (isPlaying) {
+                bgMusic.pause();
+                isPlaying = false;
+                console.log('背景音乐已暂停');
+            } else {
+                bgMusic.play();
+                isPlaying = true;
+                hideHint();
+                console.log('背景音乐已开始播放');
+            }
+            updateMusicIcon();
+            saveMusicState();
+        }
+
+        musicToggle.addEventListener('click', toggleMusic, true);
+        musicToggle.addEventListener('touchstart', toggleMusic, true);
+
+        // 页面加载完成后立即尝试自动播放
+        window.addEventListener('DOMContentLoaded', () => {
+            restoreMusicState();
+            if (isPlaying) {
+                bgMusic.play().catch(error => {
+                    console.log('恢复播放失败:', error);
+                    isPlaying = false;
+                    updateMusicIcon();
+                });
+            } else {
+                attemptAutoPlay();
+            }
+        });
+
+        // 再次尝试自动播放（备用方案）
+        window.addEventListener('load', () => {
+            if (!isPlaying) {
+                attemptAutoPlay();
+            }
+        });
+
+        // 页面卸载前保存状态
+        window.addEventListener('beforeunload', saveMusicState);
+    </script>
+
+    <!-- 导航栏 -->
+    <nav class="bg-gradient-to-r from-gray-50 to-gray-100 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="text-2xl font-bold text-gray-800">李茁晖国画作品集</div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-gray-700 hover:text-red-700 transition-colors duration-300 font-medium">首页</a>
+                    <a href="花卉.html" class="nav-link text-gray-700 hover:text-red-700 transition-colors duration-300 font-medium">花卉</a>
+                    <a href="人物.html" class="nav-link text-gray-700 hover:text-red-700 transition-colors duration-300 font-medium">人物</a>
+                    <a href="山水.html" class="nav-link text-gray-700 hover:text-red-700 transition-colors duration-300 font-medium">山水</a>
+                    <a href="动物.html" class="nav-link text-gray-700 hover:text-red-700 transition-colors duration-300 font-medium">动物</a>
+                </div>
+                <!-- 移动端菜单按钮 -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-700 hover:text-red-700 focus:outline-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <!-- 移动端菜单 -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4">
+                <a href="index.html" class="block py-2 text-gray-700 hover:text-red-700 transition-colors duration-300">首页</a>
+                <a href="花卉.html" class="block py-2 text-gray-700 hover:text-red-700 transition-colors duration-300">花卉</a>
+                <a href="人物.html" class="block py-2 text-gray-700 hover:text-red-700 transition-colors duration-300">人物</a>
+                <a href="山水.html" class="block py-2 text-gray-700 hover:text-red-700 transition-colors duration-300">山水</a>
+                <a href="动物.html" class="block py-2 text-gray-700 hover:text-red-700 transition-colors duration-300">动物</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 页面标题 -->
+    <!-- 标题区 -->
+    <section class="relative overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="images/背景图1.jpg" alt="背景" class="w-full h-full object-cover opacity-30 breathing-bg">
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white"></div>
+        </div>
+        <div class="container mx-auto px-4 py-12 relative z-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-center text-gray-800 mb-4">花卉作品</h1>
+            <p class="text-center text-gray-600">开花富贵，国泰民安</p>
+        </div>
+    </section>
+
+    <!-- 花卉作品展示 -->
+    <section class="container mx-auto px-4 py-12 relative">
+        <!-- 淡雅山水背景 -->
+        <div class="absolute inset-0 pointer-events-none">
+            <img src="images/背景图1.jpg" alt="山水背景" class="w-full h-full object-cover opacity-20 breathing-bg-slow">
+        </div>
+        
+        <div class="relative z-10">
+            <!-- 牡丹1 -->
+            <div class="artwork-item mb-16 md:mb-24">
+                <div class="flex flex-col md:flex-row items-center gap-8">
+                    <div class="w-full md:w-1/2">
+                        <img src="images/牡丹1.jpg" alt="牡丹1" class="w-full rounded-lg shadow-lg">
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">牡丹</h3>
+                        <div class="poetry-box bg-gradient-to-r from-pink-50 to-pink-100 p-6 rounded-lg border-l-4 border-pink-400">
+                            <p class="text-gray-700 text-lg leading-relaxed mb-4">
+                                “唯有牡丹真国色，花开时节动京城。”——刘禹锡《赏牡丹》
+                            </p>
+                            <p class="text-gray-600 leading-relaxed">
+                                牡丹素有“花中之王”的美誉，寓意富贵吉祥、繁荣顺遂。牡丹花型硕大丰盈，色彩明艳夺目，气质雍容典雅，是中华传统文化里极具代表性的吉祥之花。这幅作品以细腻灵动的笔触勾勒出牡丹傲然盛放之态，尽显国色天香的绰约风姿，将国画笔墨精髓与东方美学魅力诠释得极致。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 牡丹2 -->
+            <div class="artwork-item mb-16 md:mb-24">
+                <div class="flex flex-col md:flex-row-reverse items-center gap-8">
+                    <div class="w-full md:w-1/2">
+                        <img src="images/牡丹2.jpg" alt="牡丹2" class="w-full rounded-lg shadow-lg">
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">牡丹</h3>
+                        <div class="poetry-box bg-gradient-to-r from-pink-50 to-pink-100 p-6 rounded-lg border-l-4 border-pink-400">
+                            <p class="text-gray-700 text-lg leading-relaxed mb-4">
+                                “何人不爱牡丹花，占断城中好物华。”——徐凝《牡丹》
+                            </p>
+                            <p class="text-gray-600 leading-relaxed">
+                                牡丹之美，在于雍容华贵、大气磅礴。这幅作品运用传统国画技法，以浓淡相宜的色彩展现出了牡丹盛开时的绚烂景象。花瓣层层叠叠，花蕊娇嫩欲滴，尽显国色天香之姿。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 牡丹3 -->
+            <div class="artwork-item mb-16 md:mb-24">
+                <div class="flex flex-col md:flex-row items-center gap-8">
+                    <div class="w-full md:w-1/2">
+                        <img src="images/牡丹3.jpg" alt="牡丹3" class="w-full rounded-lg shadow-lg">
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">牡丹</h3>
+                        <div class="poetry-box bg-gradient-to-r from-pink-50 to-pink-100 p-6 rounded-lg border-l-4 border-pink-400">
+                            <p class="text-gray-700 text-lg leading-relaxed mb-4">
+                               “三月牡丹呈艳态。壮观人间春世界。”——杜安世《玉楼春·三月牡丹呈艳态》
+                            </p>
+                            <p class="text-gray-600 leading-relaxed">
+                                牡丹以绚丽多彩、姿态万千著称。这幅作品墨彩相映，描绘了牡丹在春风中绽放的动人景象。花叶相映，虚实相生，既有传统国画的趣味，又不失现代审美的雅致。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 紫藤 -->
+            <div class="artwork-item mb-16 md:mb-24">
+                <div class="flex flex-col md:flex-row-reverse items-center gap-8">
+                    <div class="w-full md:w-1/2">
+                        <img src="images/紫藤.jpg" alt="紫藤" class="w-full rounded-lg shadow-lg">
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">紫藤</h3>
+                        <div class="poetry-box bg-gradient-to-r from-purple-50 to-purple-100 p-6 rounded-lg border-l-4 border-purple-400">
+                            <p class="text-gray-700 text-lg leading-relaxed mb-4">
+                                “紫藤挂云木，花蔓宜阳春。”——李白《紫藤树》
+                            </p>
+                            <p class="text-gray-600 leading-relaxed">
+                                紫藤，以其淡雅的紫色和垂坠的花串而闻名，象征着高贵、优雅和永恒的爱。这幅作品以细腻的笔触描绘了紫藤花开的盛景，花串如瀑布般垂下，紫气东来，意蕴深邃，展现了国画艺术的独特魅力。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-100 mt-16 py-8">
+        <div class="container mx-auto px-4 text-center text-gray-600">
+            <p class="text-lg">&copy; 李茁晖国画作品集. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // 作品淡入动画
+        document.addEventListener('DOMContentLoaded', function() {
+            const artworkItems = document.querySelectorAll('.artwork-item');
+            
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver(function(entries, observer) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            artworkItems.forEach(function(item) {
+                observer.observe(item);
+            });
+        });
+    </script>
+</body>
+</html>
